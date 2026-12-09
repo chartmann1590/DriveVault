@@ -20,7 +20,7 @@ data class FeedbackUiState(
     val reportDescription: String = "",
     val reportName: String = "",
     val reportEmail: String = "",
-    val includeDiagnostics: Boolean = true,
+    val includeDiagnostics: Boolean = false,
     val selectedImageUri: Uri? = null,
     val isSubmitting: Boolean = false,
     val submitError: String? = null,
@@ -64,7 +64,7 @@ class FeedbackViewModel(application: Application) : AndroidViewModel(application
                 reportDescription = "",
                 reportName = "",
                 reportEmail = "",
-                includeDiagnostics = true,
+                includeDiagnostics = false,
                 selectedImageUri = null,
                 isSubmitting = false,
                 submitError = null,
@@ -99,11 +99,7 @@ class FeedbackViewModel(application: Application) : AndroidViewModel(application
                 bodyBuilder.appendLine("## Description")
                 bodyBuilder.appendLine()
                 bodyBuilder.appendLine(state.reportDescription)
-                bodyBuilder.appendLine()
-                bodyBuilder.appendLine("## Contact Info")
-                bodyBuilder.appendLine()
-                bodyBuilder.appendLine("- Name: ${state.reportName.ifBlank { "Not provided" }}")
-                bodyBuilder.appendLine("- Email: ${state.reportEmail.ifBlank { "Not provided" }}")
+                // Issues are public: never post the reporter's name or email.
 
                 var imageUrl: String? = null
                 if (state.selectedImageUri != null) {

@@ -208,10 +208,9 @@ private fun ReportProblemDialog(
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        text = "Your report will be submitted to this app's GitHub issue tracker. " +
-                            "Do not include passwords, private keys, medical information, financial " +
-                            "information, or anything you do not want visible to the repository " +
-                            "maintainers. If this repository is public, your report may be publicly visible.",
+                        text = "Your report is posted publicly on this app's GitHub issue tracker, where anyone " +
+                            "can read it. Do not include your name, email, phone number, location, " +
+                            "passwords or any other personal information in the text or screenshots.",
                         style = MaterialTheme.typography.bodySmall,
                         color = AmberWarning,
                         modifier = Modifier.padding(8.dp)
@@ -271,39 +270,6 @@ private fun ReportProblemDialog(
                         colors = CheckboxDefaults.colors(checkedColor = ElectricBlue)
                     )
                     Text("Include diagnostics", style = MaterialTheme.typography.bodyMedium, color = OnSurface)
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    OutlinedTextField(
-                        value = state.reportName,
-                        onValueChange = onNameChange,
-                        label = { Text("Name (optional)") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = OnSurface,
-                            unfocusedTextColor = OnSurface,
-                            focusedBorderColor = ElectricBlue,
-                            unfocusedBorderColor = OutlineVariant
-                        )
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    OutlinedTextField(
-                        value = state.reportEmail,
-                        onValueChange = onEmailChange,
-                        label = { Text("Email (optional)") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = OnSurface,
-                            unfocusedTextColor = OnSurface,
-                            focusedBorderColor = ElectricBlue,
-                            unfocusedBorderColor = OutlineVariant
-                        )
-                    )
                 }
 
                 Row(
