@@ -11,6 +11,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
+import com.drivevault.dashcam.ads.AdConsent
 import com.drivevault.dashcam.ui.components.ImmichConnectionCard
 import com.drivevault.dashcam.ui.components.SupportFeedbackSection
 import com.drivevault.dashcam.ui.theme.*
@@ -97,6 +100,14 @@ fun SettingsScreen(
             SettingsToggle("Hide Exact GPS", uiState.hideExactGps) { viewModel.setHideExactGps(it) }
             SettingsToggle("Confirm GPS Share", uiState.confirmGpsShare) { viewModel.setConfirmGpsShare(it) }
             SettingsToggle("Local Only Mode", uiState.localOnlyMode) { viewModel.setLocalOnlyMode(it) }
+            val privacyContext = LocalContext.current
+            if (AdConsent.isPrivacyOptionsRequired(privacyContext)) {
+                TextButton(onClick = {
+                    (privacyContext as? Activity)?.let { AdConsent.showPrivacyOptions(it) }
+                }) {
+                    Text("Ad privacy choices", color = OnSurface)
+                }
+            }
 
             SettingsSectionHeader("Clip Sharing")
             Text(
