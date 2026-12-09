@@ -1,4 +1,4 @@
-﻿package com.drivevault.dashcam.permissions
+package com.drivevault.dashcam.permissions
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -25,29 +25,18 @@ object PermissionManager {
         }
     }
 
-    val BACKGROUND_LOCATION_PERMISSION: String = Manifest.permission.ACCESS_BACKGROUND_LOCATION
 
     val RECORDING_START_PERMISSIONS: List<String> = listOf(Manifest.permission.CAMERA)
 
-    val OPTIONAL_PERMISSIONS: List<String> = buildList {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            add(Manifest.permission.READ_MEDIA_VIDEO)
-        } else {
-            add(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-    }
+    // Clips live in app storage and are exported through MediaStore, which needs
+    // no read permission. Location is used only by the foreground recording
+    // service the user starts, so background location is not requested.
+    val OPTIONAL_PERMISSIONS: List<String> = emptyList()
 
     val REQUESTABLE_PERMISSIONS: List<String> = REQUIRED_PERMISSIONS + OPTIONAL_PERMISSIONS
 
-    fun isBackgroundLocationGranted(context: Context): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-            isPermissionGranted(context, BACKGROUND_LOCATION_PERMISSION)
-    }
-
-    fun shouldShowBackgroundLocationRationale(activity: Activity): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            activity.shouldShowRequestPermissionRationale(BACKGROUND_LOCATION_PERMISSION)
-    }
+    /** Background location is no longer requested; recording runs as a foreground service. */
+    fun isBackgroundLocationGranted(context: Context): Boolean = true
 
     fun isPermissionGranted(context: Context, permission: String): Boolean {
         return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
@@ -74,10 +63,7 @@ object PermissionManager {
         Manifest.permission.RECORD_AUDIO -> "Required for audio recording in clips"
         Manifest.permission.ACCESS_FINE_LOCATION -> "Required for GPS overlay with speed and coordinates"
         Manifest.permission.ACCESS_COARSE_LOCATION -> "Required for approximate location"
-        Manifest.permission.ACCESS_BACKGROUND_LOCATION -> "Required to keep GPS recording when the app is in the background"
         Manifest.permission.POST_NOTIFICATIONS -> "Required for recording service notification"
-        Manifest.permission.READ_MEDIA_VIDEO -> "Required for saving clips to gallery"
-        Manifest.permission.READ_EXTERNAL_STORAGE -> "Required for accessing saved clips"
         else -> "Required for full app functionality"
     }
 
@@ -85,8 +71,7 @@ object PermissionManager {
         Manifest.permission.CAMERA -> "camera"
         Manifest.permission.RECORD_AUDIO -> "mic"
         Manifest.permission.ACCESS_FINE_LOCATION,
-        Manifest.permission.ACCESS_COARSE_LOCATION,
-        Manifest.permission.ACCESS_BACKGROUND_LOCATION -> "location"
+        Manifest.permission.ACCESS_COARSE_LOCATION -> "location"
         Manifest.permission.POST_NOTIFICATIONS -> "notification"
         else -> "storage"
     }

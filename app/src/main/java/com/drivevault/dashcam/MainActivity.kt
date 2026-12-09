@@ -20,6 +20,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.drivevault.dashcam.ads.AdConsent
 import com.drivevault.dashcam.ads.AdManager
 import com.drivevault.dashcam.data.repository.SettingsRepository
 import com.drivevault.dashcam.permissions.PermissionManager
@@ -47,7 +48,7 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
                 val adsSuppressed by AdManager.adsSuppressed.collectAsState()
-                var interstitialCounter by remember { mutableIntStateOf(0) }
+                val adsReady by AdManager.ready.collectAsState()
 
                 var startDestination by remember { mutableStateOf<String?>(null) }
                 val scope = rememberCoroutineScope()
@@ -71,6 +72,7 @@ class MainActivity : ComponentActivity() {
                     currentRoute != Screen.Recording.route &&
                     currentRoute != Screen.Onboarding.route &&
                     currentRoute != Screen.Permissions.route &&
+                    adsReady &&
                     !adsSuppressed
 
                 if (startDestination != null) {
@@ -104,19 +106,6 @@ class MainActivity : ComponentActivity() {
                             }
 
                             composable(Screen.Recording.route) {
-                                // Offer an interstitial only when leaving the Recording screen
-                                // while nothing is actively being recorded, and only every third
-                                // time to avoid nagging the user.
-                                DisposableEffect(Unit) {
-                                    onDispose {
-                                        if (!AdManager.adsSuppressed.value) {
-                                            interstitialCounter++
-                                            if (interstitialCounter % 3 == 0) {
-                                                AdManager.showInterstitial(this@MainActivity)
-                                            }
-                                        }
-                                    }
-                                }
                                 RecordingScreen(
                                     viewModel = recordingViewModel,
                                     onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
@@ -176,6 +165,10 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+
+        if (savedInstanceState == null && BuildConfig.ADMOB_APP_ID.isNotBlank()) {
+            AdConsent.gather(this) { AdManager.initialize(applicationContext) }
         }
     }
 

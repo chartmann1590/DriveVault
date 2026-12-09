@@ -34,7 +34,6 @@ fun PermissionsScreen(
     var missingPermissions by remember {
         mutableStateOf(PermissionManager.getMissingRequestablePermissions(context))
     }
-    var backgroundLocationRequested by remember { mutableStateOf(false) }
 
     val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
         contract = androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
@@ -43,15 +42,6 @@ fun PermissionsScreen(
         if (PermissionManager.areAllRequiredGranted(context) &&
             PermissionManager.isBackgroundLocationGranted(context)
         ) {
-            onAllGranted()
-        }
-    }
-
-    val backgroundLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-    ) { _ ->
-        backgroundLocationRequested = true
-        if (PermissionManager.areAllRequiredGranted(context)) {
             onAllGranted()
         }
     }
@@ -116,29 +106,15 @@ fun PermissionsScreen(
             )
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val bgGranted = PermissionManager.isBackgroundLocationGranted(context)
-            PermissionCard(
-                permissionName = Manifest.permission.ACCESS_BACKGROUND_LOCATION.substringAfterLast("."),
-                description = PermissionManager.getPermissionDescription(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
-                isGranted = bgGranted,
-                onRequest = {
-                    backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                }
-            )
-        }
-
         Spacer(modifier = Modifier.height(8.dp))
 
         Button(
             onClick = {
                 val missing = PermissionManager.getMissingRequestablePermissions(context)
-                if (missing.isEmpty() && PermissionManager.isBackgroundLocationGranted(context)) {
+                if (missing.isEmpty()) {
                     onAllGranted()
-                } else if (missing.isNotEmpty()) {
+                } else {
                     launcher.launch(missing.toTypedArray())
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
             },
             modifier = Modifier.fillMaxWidth(),

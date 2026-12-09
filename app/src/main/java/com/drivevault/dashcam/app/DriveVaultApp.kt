@@ -1,4 +1,4 @@
-﻿package com.drivevault.dashcam.app
+package com.drivevault.dashcam.app
 
 import android.app.Application
 import com.drivevault.dashcam.BuildConfig
@@ -26,9 +26,7 @@ class DriveVaultApp : Application() {
         DriveVaultFirebase.initialize(this)
         observeFirebaseSettings()
         ShareCleanupWorker.schedule(this)
-        if (BuildConfig.ADMOB_APP_ID.isNotBlank()) {
-            AdManager.initialize(this, BuildConfig.ADMOB_INTERSTITIAL_ID)
-        }
+        // Ads start from MainActivity once the UMP consent flow allows it.
     }
 
     private fun observeFirebaseSettings() {

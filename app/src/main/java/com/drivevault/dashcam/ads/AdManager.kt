@@ -4,15 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.view.ViewGroup
 import com.drivevault.dashcam.recording.RecordingService
-import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,21 +21,20 @@ object AdManager {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var bannerAdView: AdView? = null
-    private var interstitialAd: InterstitialAd? = null
     private var isInitialized = false
-    private var interstitialAdUnitId: String = ""
+    private val _ready = kotlinx.coroutines.flow.MutableStateFlow(false)
+    /** True once consent allows ads and the SDK has been initialized. */
+    val ready: StateFlow<Boolean> = _ready
 
     val adsSuppressed: StateFlow<Boolean> = RecordingService.recordingState
         .map { it.isRecording }
         .stateIn(scope, SharingStarted.WhileSubscribed(), false)
 
-    fun initialize(context: Context, interstitialUnitId: String) {
+    fun initialize(context: Context) {
         if (isInitialized) return
         isInitialized = true
-        interstitialAdUnitId = interstitialUnitId
-
-        MobileAds.initialize(context) {}
-        loadInterstitial(context)
+        MobileAds.initialize(context.applicationContext) {}
+        _ready.value = true
     }
 
     fun createBannerView(activity: Activity, bannerUnitId: String): AdView {
@@ -73,46 +67,6 @@ object AdManager {
         bannerAdView?.visibility = android.view.View.GONE
     }
 
-    private fun loadInterstitial(context: Context) {
-        if (interstitialAdUnitId.isEmpty()) return
-
-        val adRequest = AdRequest.Builder().build()
-        InterstitialAd.load(
-            context,
-            interstitialAdUnitId,
-            adRequest,
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitialAd = ad
-                    interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                        override fun onAdDismissedFullScreenContent() {
-                            interstitialAd = null
-                            loadInterstitial(context)
-                        }
-
-                        override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                            interstitialAd = null
-                        }
-
-                        override fun onAdShowedFullScreenContent() {
-                        }
-                    }
-                }
-
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    interstitialAd = null
-                }
-            }
-        )
-    }
-
-    fun showInterstitial(activity: Activity): Boolean {
-        if (adsSuppressed.value) return false
-        val ad = interstitialAd ?: return false
-        ad.show(activity)
-        return true
-    }
-
     fun resume() {
         bannerAdView?.resume()
     }
@@ -124,6 +78,5 @@ object AdManager {
     fun destroy() {
         bannerAdView?.destroy()
         bannerAdView = null
-        interstitialAd = null
     }
 }
